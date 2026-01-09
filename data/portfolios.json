@@ -28,5 +28,18 @@
         "balance": 0.175
       }
     }
+  },
+  {
+    "user_id": 3,
+    "wallets": {
+      "USD": {
+        "currency_code": "USD",
+        "balance": 3219.8837
+      },
+      "BTC": {
+        "currency_code": "BTC",
+        "balance": 0.030000000000000002
+      }
+    }
   }
 ]

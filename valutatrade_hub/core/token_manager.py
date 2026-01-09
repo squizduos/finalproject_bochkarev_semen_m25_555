@@ -92,6 +92,5 @@ def get_authenticated_username() -> str:
     if not data:
         return None
 
-    print(data)
     return data.get("username")
 

@@ -248,3 +248,7 @@ python main.py show-rates --top 3
 - BTC (Bitcoin)
 - ETH (Ethereum)
 - SOL (Solana)
+
+## Демонстрация
+
+[![asciicast](https://asciinema.org/a/SlLSaTpZpPYNRsRY.svg)](https://asciinema.org/a/SlLSaTpZpPYNRsRY)

@@ -193,5 +193,44 @@
       "request_ms": 276,
       "status_code": 200
     }
+  },
+  {
+    "id": "BTC_USD_2026-01-09T15:59:33.928199Z",
+    "from_currency": "BTC",
+    "to_currency": "USD",
+    "rate": 90905.0,
+    "timestamp": "2026-01-09T15:59:33.928199Z",
+    "source": "CoinGecko",
+    "meta": {
+      "raw_id": "bitcoin",
+      "request_ms": 407,
+      "status_code": 200
+    }
+  },
+  {
+    "id": "ETH_USD_2026-01-09T15:59:33.943591Z",
+    "from_currency": "ETH",
+    "to_currency": "USD",
+    "rate": 3101.0,
+    "timestamp": "2026-01-09T15:59:33.943591Z",
+    "source": "CoinGecko",
+    "meta": {
+      "raw_id": "ethereum",
+      "request_ms": 407,
+      "status_code": 200
+    }
+  },
+  {
+    "id": "SOL_USD_2026-01-09T15:59:33.962130Z",
+    "from_currency": "SOL",
+    "to_currency": "USD",
+    "rate": 138.61,
+    "timestamp": "2026-01-09T15:59:33.962130Z",
+    "source": "CoinGecko",
+    "meta": {
+      "raw_id": "solana",
+      "request_ms": 407,
+      "status_code": 200
+    }
   }
 ]

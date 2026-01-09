@@ -12,5 +12,12 @@
     "hashed_password": "26fb2e195800b7d46649ff1f2b2e96bc09546c75d8ec997182d52cd00ac91ad2",
     "salt": "33f2ae3b3bb376f3",
     "registration_date": "2026-01-09T17:54:43.304321"
+  },
+  {
+    "user_id": 3,
+    "username": "alice2",
+    "hashed_password": "591220eddb5df1e0e6268e8d20eab4b5e186c9abe6f68ee3970ac053c07bf807",
+    "salt": "7c456df397f0d630",
+    "registration_date": "2026-01-09T18:59:01.006015"
   }
 ]
