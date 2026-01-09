@@ -7,36 +7,77 @@ from valutatrade_hub.infra.database import get_database
 
 
 def load_users() -> list[dict]:
+    """Загружает список пользователей из базы данных.
+
+    Returns:
+        list[dict]: Список словарей с данными пользователей.
+    """
     db = get_database()
     return db.load_users()
 
 
 def save_users(users: list[dict]):
+    """Сохраняет список пользователей в базу данных.
+
+    Args:
+        users (list[dict]): Список словарей с данными пользователей.
+    """
     db = get_database()
     db.save_users(users)
 
 
 def load_portfolios() -> list[dict]:
+    """Загружает список портфелей из базы данных.
+
+    Returns:
+        list[dict]: Список словарей с данными портфелей.
+    """
     db = get_database()
     return db.load_portfolios()
 
 
 def save_portfolios(portfolios: list[dict]):
+    """Сохраняет список портфелей в базу данных.
+
+    Args:
+        portfolios (list[dict]): Список словарей с данными портфелей.
+    """
     db = get_database()
     db.save_portfolios(portfolios)
 
 
 def load_rates() -> dict:
+    """Загружает курсы валют из базы данных.
+
+    Returns:
+        dict: Словарь с курсами валют.
+    """
     db = get_database()
     return db.load_rates()
 
 
 def save_rates(rates: dict):
+    """Сохраняет курсы валют в базу данных.
+
+    Args:
+        rates (dict): Словарь с курсами валют.
+    """
     db = get_database()
     db.save_rates(rates)
 
 
 def validate_currency_code(code: str) -> str:
+    """Валидирует код валюты и возвращает его в верхнем регистре.
+
+    Args:
+        code (str): Код валюты для валидации.
+
+    Returns:
+        str: Код валюты в верхнем регистре.
+
+    Raises:
+        CurrencyNotFoundError: Если валюта не найдена в реестре.
+    """
     if not code or not code.strip():
         raise CurrencyNotFoundError(code)
     code_upper = code.upper()
@@ -48,6 +89,15 @@ def validate_currency_code(code: str) -> str:
 
 
 def get_exchange_rate(from_currency: str, to_currency: str) -> float:
+    """Получает курс обмена между двумя валютами.
+
+    Args:
+        from_currency (str): Код исходной валюты.
+        to_currency (str): Код целевой валюты.
+
+    Returns:
+        float: Курс обмена (сколько единиц целевой валюты за единицу исходной).
+    """
     if from_currency == to_currency:
         return 1.0
 
@@ -107,6 +157,11 @@ def get_exchange_rate(from_currency: str, to_currency: str) -> float:
 
 
 def get_exchange_rates() -> dict:
+    """Получает все курсы валют относительно USD.
+
+    Returns:
+        dict: Словарь с курсами валют к USD (ключ - код валюты, значение - курс).
+    """
     rates_data = load_rates()
     result = {"USD": 1.0}
 
@@ -133,6 +188,13 @@ def get_exchange_rates() -> dict:
 
 
 def update_rate_cache(from_currency: str, to_currency: str, rate: float):
+    """Обновляет кеш курса валют.
+
+    Args:
+        from_currency (str): Код исходной валюты.
+        to_currency (str): Код целевой валюты.
+        rate (float): Курс обмена.
+    """
     from_upper = validate_currency_code(from_currency)
     to_upper = validate_currency_code(to_currency)
 
@@ -148,6 +210,14 @@ def update_rate_cache(from_currency: str, to_currency: str, rate: float):
 
 
 def user_to_dict(user: User) -> dict:
+    """Преобразует объект User в словарь.
+
+    Args:
+        user (User): Объект пользователя.
+
+    Returns:
+        dict: Словарь с данными пользователя.
+    """
     return {
         "user_id": user.user_id,
         "username": user.username,
@@ -158,6 +228,14 @@ def user_to_dict(user: User) -> dict:
 
 
 def dict_to_user(data: dict) -> User:
+    """Преобразует словарь в объект User.
+
+    Args:
+        data (dict): Словарь с данными пользователя.
+
+    Returns:
+        User: Объект пользователя.
+    """
     return User(
         user_id=data["user_id"],
         username=data["username"],
@@ -168,6 +246,14 @@ def dict_to_user(data: dict) -> User:
 
 
 def portfolio_to_dict(portfolio: Portfolio) -> dict:
+    """Преобразует объект Portfolio в словарь.
+
+    Args:
+        portfolio (Portfolio): Объект портфеля.
+
+    Returns:
+        dict: Словарь с данными портфеля.
+    """
     wallets_dict = {}
     for currency_code, wallet in portfolio.wallets.items():
         wallets_dict[currency_code] = {
@@ -181,6 +267,15 @@ def portfolio_to_dict(portfolio: Portfolio) -> dict:
 
 
 def dict_to_portfolio(data: dict, users: list[User]) -> Portfolio:
+    """Преобразует словарь в объект Portfolio.
+
+    Args:
+        data (dict): Словарь с данными портфеля.
+        users (list[User]): Список пользователей для связывания с портфелем.
+
+    Returns:
+        Portfolio: Объект портфеля.
+    """
     user_id = data["user_id"]
     user = next((u for u in users if u.user_id == user_id), None)
 

@@ -7,6 +7,15 @@ logger = logging.getLogger(__name__)
 
 
 def log_action(action: str, verbose: bool = False):
+    """Декоратор для логирования действий пользователя.
+
+    Args:
+        action (str): Тип действия для логирования (например, "BUY", "SELL").
+        verbose (bool, optional): Включить подробное логирование. По умолчанию False.
+
+    Returns:
+        Callable: Декоратор функции.
+    """
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:

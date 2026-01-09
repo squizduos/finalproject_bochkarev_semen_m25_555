@@ -12,6 +12,14 @@ TOKEN_TTL_HOURS = 24
 
 
 def generate_token(username: str) -> str:
+    """Генерирует токен аутентификации для пользователя.
+
+    Args:
+        username (str): Имя пользователя.
+
+    Returns:
+        str: Токен аутентификации в формате base64.подпись.
+    """
     timestamp = datetime.now().isoformat()
     data = {
         "username": username,
@@ -25,6 +33,14 @@ def generate_token(username: str) -> str:
 
 
 def verify_token(token: str) -> dict:
+    """Проверяет токен аутентификации на валидность.
+
+    Args:
+        token (str): Токен для проверки.
+
+    Returns:
+        dict: Данные токена (username, timestamp) или None, если токен невалиден.
+    """
     if not token:
         return None
 
@@ -57,6 +73,11 @@ def verify_token(token: str) -> dict:
 
 
 def save_token_to_env(token: str):
+    """Сохраняет токен в файл.
+
+    Args:
+        token (str): Токен для сохранения.
+    """
     try:
         with open(TOKEN_FILE, "w", encoding="utf-8") as f:
             f.write(token)
@@ -66,6 +87,11 @@ def save_token_to_env(token: str):
 
 
 def get_token_from_env() -> str:
+    """Получает токен из файла.
+
+    Returns:
+        str: Токен или пустая строка, если токен не найден.
+    """
     try:
         if TOKEN_FILE.exists():
             with open(TOKEN_FILE, "r", encoding="utf-8") as f:
@@ -76,6 +102,7 @@ def get_token_from_env() -> str:
 
 
 def clear_token():
+    """Удаляет токен из файла."""
     try:
         if TOKEN_FILE.exists():
             TOKEN_FILE.unlink()
@@ -84,6 +111,11 @@ def clear_token():
 
 
 def get_authenticated_username() -> str:
+    """Получает имя пользователя из валидного токена.
+
+    Returns:
+        str: Имя пользователя или None, если токен отсутствует или невалиден.
+    """
     token = get_token_from_env()
     if not token:
         return None

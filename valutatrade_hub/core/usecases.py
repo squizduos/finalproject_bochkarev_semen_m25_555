@@ -33,7 +33,18 @@ def _get_settings():
 
 @log_action("REGISTER")
 def create_user(username: str, password: str) -> User:
-    """Создаёт нового пользователя и пустой портфель."""
+    """Создаёт нового пользователя и пустой портфель.
+
+    Args:
+        username (str): Имя пользователя.
+        password (str): Пароль пользователя.
+
+    Returns:
+        User: Созданный объект пользователя.
+
+    Raises:
+        ValueError: Если пользователь с таким именем уже существует.
+    """
     db = _get_db()
     users = db.load_users()
     if any(u["username"] == username for u in users):
@@ -134,7 +145,22 @@ def save_portfolio(portfolio: Portfolio):
 
 @log_action("BUY")
 def buy_currency(user_id: int, currency_code: str, amount: float):
-    """Покупает валюту, списывая средства с USD кошелька."""
+    """Покупает валюту, списывая средства с USD кошелька.
+
+    Args:
+        user_id (int): ID пользователя.
+        currency_code (str): Код покупаемой валюты.
+        amount (float): Количество покупаемой валюты.
+
+    Returns:
+        dict: Словарь с информацией о покупке (currency, amount, rate, cost_usd, old_balance, old_usd_balance, new_usd_balance).
+
+    Raises:
+        ValueError: Если amount не является положительным числом.
+        CurrencyNotFoundError: Если валюта не найдена.
+        InsufficientFundsError: Если недостаточно средств в USD кошельке.
+        ApiRequestError: Если не удалось получить курс валюты.
+    """
     if amount <= 0:
         raise ValueError("amount должен быть положительным числом")
 
@@ -200,7 +226,22 @@ def buy_currency(user_id: int, currency_code: str, amount: float):
 
 @log_action("SELL")
 def sell_currency(user_id: int, currency_code: str, amount: float):
-    """Продаёт валюту, начисляя средства на USD кошелёк."""
+    """Продаёт валюту, начисляя средства на USD кошелёк.
+
+    Args:
+        user_id (int): ID пользователя.
+        currency_code (str): Код продаваемой валюты.
+        amount (float): Количество продаваемой валюты.
+
+    Returns:
+        dict: Словарь с информацией о продаже (currency, amount, rate, revenue_usd, old_balance, old_usd_balance, new_usd_balance).
+
+    Raises:
+        ValueError: Если amount не является положительным числом или портфель не найден.
+        CurrencyNotFoundError: Если валюта не найдена или кошелёк отсутствует.
+        InsufficientFundsError: Если недостаточно средств в кошельке продаваемой валюты.
+        ApiRequestError: Если не удалось получить курс валюты.
+    """
     if amount <= 0:
         raise ValueError("amount должен быть положительным числом")
 
@@ -249,7 +290,18 @@ def sell_currency(user_id: int, currency_code: str, amount: float):
 
 @log_action("WITHDRAWAL")
 def withdrawal(user_id: int, amount: float):
-    """Пополняет USD кошелёк на указанную сумму."""
+    """Пополняет USD кошелёк на указанную сумму.
+
+    Args:
+        user_id (int): ID пользователя.
+        amount (float): Сумма для пополнения.
+
+    Returns:
+        dict: Словарь с информацией о пополнении (amount, old_balance, new_balance).
+
+    Raises:
+        ValueError: Если amount не является положительным числом.
+    """
     if amount <= 0:
         raise ValueError("amount должен быть положительным числом")
 
@@ -275,7 +327,19 @@ def withdrawal(user_id: int, amount: float):
 
 
 def get_rate(from_code: str, to_code: str):
-    """Получает курс валюты с учётом TTL кеша."""
+    """Получает курс валюты с учётом TTL кеша.
+
+    Args:
+        from_code (str): Код исходной валюты.
+        to_code (str): Код целевой валюты.
+
+    Returns:
+        dict: Словарь с информацией о курсе (from, to, rate, updated_at).
+
+    Raises:
+        CurrencyNotFoundError: Если одна из валют не найдена.
+        ApiRequestError: Если не удалось получить курс.
+    """
     try:
         get_currency(from_code)
         get_currency(to_code)

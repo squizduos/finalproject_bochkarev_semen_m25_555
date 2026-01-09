@@ -4,7 +4,11 @@ from valutatrade_hub.core.exceptions import CurrencyNotFoundError
 
 
 class Currency(ABC):
-    """Абстрактный базовый класс для валют."""
+    """Абстрактный базовый класс для валют.
+
+    Базовый класс для представления валют с общими атрибутами
+    и абстрактным методом получения информации для отображения.
+    """
 
     def __init__(self, name: str, code: str):
         if not name or not name.strip():
@@ -27,7 +31,10 @@ class Currency(ABC):
 
 
 class FiatCurrency(Currency):
-    """Фиатная валюта с информацией о стране эмиссии."""
+    """Фиатная валюта с информацией о стране эмиссии.
+
+    Представляет фиатную валюту, выпускаемую государством или центральным банком.
+    """
 
     def __init__(self, name: str, code: str, issuing_country: str):
         super().__init__(name, code)
@@ -40,7 +47,11 @@ class FiatCurrency(Currency):
 
 
 class CryptoCurrency(Currency):
-    """Криптовалюта с информацией об алгоритме и капитализации."""
+    """Криптовалюта с информацией об алгоритме и капитализации.
+
+    Представляет криптовалюту с информацией о консенсусном алгоритме
+    и рыночной капитализации.
+    """
 
     def __init__(self, name: str, code: str, algorithm: str, market_cap: float = 0.0):
         super().__init__(name, code)
@@ -70,7 +81,17 @@ def _init_registry():
 
 
 def get_currency(code: str) -> Currency:
-    """Возвращает объект валюты по коду. Выбрасывает CurrencyNotFoundError если валюта неизвестна."""
+    """Возвращает объект валюты по коду.
+
+    Args:
+        code (str): Код валюты (например, "USD", "BTC").
+
+    Returns:
+        Currency: Объект валюты (FiatCurrency или CryptoCurrency).
+
+    Raises:
+        CurrencyNotFoundError: Если валюта с указанным кодом не найдена.
+    """
     if not code or not code.strip():
         raise CurrencyNotFoundError(code)
     code_upper = code.upper()

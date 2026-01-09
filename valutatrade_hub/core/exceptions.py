@@ -1,4 +1,12 @@
 class InsufficientFundsError(Exception):
+    """Исключение при недостаточности средств на кошельке.
+
+    Args:
+        available (float): Доступный баланс.
+        required (float): Требуемая сумма.
+        code (str): Код валюты.
+    """
+
     def __init__(self, available: float, required: float, code: str):
         self.available = available
         self.required = required
@@ -8,6 +16,12 @@ class InsufficientFundsError(Exception):
 
 
 class CurrencyNotFoundError(Exception):
+    """Исключение при отсутствии валюты в реестре.
+
+    Args:
+        code (str): Код валюты, которая не найдена.
+    """
+
     def __init__(self, code: str):
         self.code = code
         message = f"Неизвестная валюта '{code}'"
@@ -15,6 +29,12 @@ class CurrencyNotFoundError(Exception):
 
 
 class ApiRequestError(Exception):
+    """Исключение при ошибке обращения к внешнему API.
+
+    Args:
+        reason (str): Причина ошибки.
+    """
+
     def __init__(self, reason: str):
         self.reason = reason
         message = f"Ошибка при обращении к внешнему API: {reason}"

@@ -6,6 +6,11 @@ BASE_DIR = Path(__file__).parent.parent.parent
 
 
 class SettingsLoader:
+    """Загрузчик настроек с паттерном Singleton.
+
+    Загружает настройки из config.json и pyproject.toml,
+    предоставляя единую точку доступа к конфигурации.
+    """
     _instance = None
     _initialized = False
 
@@ -57,9 +62,19 @@ class SettingsLoader:
         }
 
     def get(self, key: str, default: Any = None) -> Any:
+        """Получает значение настройки по ключу.
+
+        Args:
+            key (str): Ключ настройки.
+            default (Any, optional): Значение по умолчанию, если ключ не найден.
+
+        Returns:
+            Any: Значение настройки или default.
+        """
         return self._config.get(key, default)
 
     def reload(self):
+        """Перезагружает настройки из файлов конфигурации."""
         self._config = {}
         self._load_config()
 
@@ -68,5 +83,10 @@ _settings = SettingsLoader()
 
 
 def get_settings() -> SettingsLoader:
+    """Возвращает экземпляр SettingsLoader (Singleton).
+
+    Returns:
+        SettingsLoader: Единственный экземпляр загрузчика настроек.
+    """
     return _settings
 

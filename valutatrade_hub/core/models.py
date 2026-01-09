@@ -5,7 +5,11 @@ from typing import Optional
 
 
 class User:
-    """Пользователь системы с приватными атрибутами и методами управления."""
+    """Пользователь системы с приватными атрибутами и методами управления.
+
+    Представляет пользователя системы с возможностью управления учетными данными
+    и проверки пароля.
+    """
 
     def __init__(
         self,
@@ -48,7 +52,11 @@ class User:
         return self._registration_date
 
     def get_user_info(self) -> dict:
-        """Возвращает информацию о пользователе без пароля."""
+        """Возвращает информацию о пользователе без пароля.
+
+        Returns:
+            dict: Словарь с информацией о пользователе (user_id, username, registration_date).
+        """
         return {
             "user_id": self._user_id,
             "username": self._username,
@@ -56,7 +64,14 @@ class User:
         }
 
     def change_password(self, new_password: str):
-        """Изменяет пароль пользователя с хешированием и генерацией новой соли."""
+        """Изменяет пароль пользователя с хешированием и генерацией новой соли.
+
+        Args:
+            new_password (str): Новый пароль пользователя.
+
+        Raises:
+            ValueError: Если пароль короче 4 символов.
+        """
         if len(new_password) < 4:
             raise ValueError("Пароль должен быть не короче 4 символов")
         self._salt = secrets.token_hex(8)
@@ -65,13 +80,24 @@ class User:
         ).hexdigest()
 
     def verify_password(self, password: str) -> bool:
-        """Проверяет введённый пароль на совпадение с сохранённым хешем."""
+        """Проверяет введённый пароль на совпадение с сохранённым хешем.
+
+        Args:
+            password (str): Пароль для проверки.
+
+        Returns:
+            bool: True если пароль совпадает, False иначе.
+        """
         test_hash = hashlib.sha256((password + self._salt).encode()).hexdigest()
         return test_hash == self._hashed_password
 
 
 class Wallet:
-    """Кошелёк пользователя для одной конкретной валюты."""
+    """Кошелёк пользователя для одной конкретной валюты.
+
+    Представляет кошелёк для хранения баланса одной валюты с возможностью
+    пополнения и снятия средств.
+    """
 
     def __init__(self, currency_code: str, balance: float = 0.0):
         self.currency_code = currency_code
@@ -90,13 +116,28 @@ class Wallet:
         self._balance = float(value)
 
     def deposit(self, amount: float):
-        """Пополняет баланс кошелька."""
+        """Пополняет баланс кошелька.
+
+        Args:
+            amount (float): Сумма для пополнения.
+
+        Raises:
+            ValueError: Если сумма не является положительным числом.
+        """
         if not isinstance(amount, (int, float)) or amount <= 0:
             raise ValueError("Сумма пополнения должна быть положительным числом")
         self._balance += float(amount)
 
     def withdraw(self, amount: float):
-        """Снимает средства с кошелька с проверкой достаточности баланса."""
+        """Снимает средства с кошелька с проверкой достаточности баланса.
+
+        Args:
+            amount (float): Сумма для снятия.
+
+        Raises:
+            ValueError: Если сумма не является положительным числом.
+            InsufficientFundsError: Если баланс недостаточен для снятия.
+        """
         from valutatrade_hub.core.exceptions import InsufficientFundsError
 
         if not isinstance(amount, (int, float)) or amount <= 0:
@@ -106,7 +147,11 @@ class Wallet:
         self._balance -= float(amount)
 
     def get_balance_info(self) -> dict:
-        """Возвращает информацию о текущем балансе."""
+        """Возвращает информацию о текущем балансе.
+
+        Returns:
+            dict: Словарь с информацией о кошельке (currency_code, balance).
+        """
         return {
             "currency_code": self.currency_code,
             "balance": self._balance,
@@ -114,7 +159,11 @@ class Wallet:
 
 
 class Portfolio:
-    """Управление всеми кошельками одного пользователя."""
+    """Управление всеми кошельками одного пользователя.
+
+    Представляет портфель пользователя, содержащий все его кошельки
+    с различными валютами.
+    """
 
     def __init__(self, user_id: int, wallets: Optional[dict[str, Wallet]] = None):
         self._user_id = user_id
@@ -138,17 +187,38 @@ class Portfolio:
         return self._user_id
 
     def add_currency(self, currency_code: str):
-        """Добавляет новый кошелёк в портфель, если его ещё нет."""
+        """Добавляет новый кошелёк в портфель, если его ещё нет.
+
+        Args:
+            currency_code (str): Код валюты для добавления.
+
+        Raises:
+            ValueError: Если валюта уже существует в портфеле.
+        """
         if currency_code in self._wallets:
             raise ValueError(f"Валюта {currency_code} уже существует в портфеле")
         self._wallets[currency_code] = Wallet(currency_code, 0.0)
 
     def get_wallet(self, currency_code: str) -> Optional[Wallet]:
-        """Возвращает объект Wallet по коду валюты."""
+        """Возвращает объект Wallet по коду валюты.
+
+        Args:
+            currency_code (str): Код валюты.
+
+        Returns:
+            Optional[Wallet]: Объект кошелька или None, если кошелёк не найден.
+        """
         return self._wallets.get(currency_code)
 
     def get_total_value(self, base_currency: str = "USD") -> float:
-        """Возвращает общую стоимость всех валют в указанной базовой валюте."""
+        """Возвращает общую стоимость всех валют в указанной базовой валюте.
+
+        Args:
+            base_currency (str, optional): Базовая валюта для конвертации. По умолчанию "USD".
+
+        Returns:
+            float: Общая стоимость портфеля в базовой валюте.
+        """
         from valutatrade_hub.core.utils import get_exchange_rate
 
         total = 0.0
