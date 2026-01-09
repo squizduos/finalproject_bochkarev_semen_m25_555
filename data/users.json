@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "user_id": 1,
+    "username": "squizduos",
+    "hashed_password": "fe10af63b107281d1ec8c8f95c5c5952fea33ea9010815bf7173129d8ca79441",
+    "salt": "4a7678052daf05fe",
+    "registration_date": "2026-01-09T17:11:15.280184"
+  },
+  {
+    "user_id": 2,
+    "username": "alice",
+    "hashed_password": "26fb2e195800b7d46649ff1f2b2e96bc09546c75d8ec997182d52cd00ac91ad2",
+    "salt": "33f2ae3b3bb376f3",
+    "registration_date": "2026-01-09T17:54:43.304321"
+  }
+]

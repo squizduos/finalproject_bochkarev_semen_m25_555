@@ -19,3 +19,11 @@ htmlcov/
 *.swo
 *~
 
+logs/
+*.log
+data/*.json.bak
+data/*.tmp
+config.json
+.env
+.valutatrade_token
+

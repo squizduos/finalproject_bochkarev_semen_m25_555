@@ -5,6 +5,8 @@ from typing import Optional
 
 
 class User:
+    """Пользователь системы с приватными атрибутами и методами управления."""
+
     def __init__(
         self,
         user_id: int,
@@ -46,6 +48,7 @@ class User:
         return self._registration_date
 
     def get_user_info(self) -> dict:
+        """Возвращает информацию о пользователе без пароля."""
         return {
             "user_id": self._user_id,
             "username": self._username,
@@ -53,6 +56,7 @@ class User:
         }
 
     def change_password(self, new_password: str):
+        """Изменяет пароль пользователя с хешированием и генерацией новой соли."""
         if len(new_password) < 4:
             raise ValueError("Пароль должен быть не короче 4 символов")
         self._salt = secrets.token_hex(8)
@@ -61,11 +65,14 @@ class User:
         ).hexdigest()
 
     def verify_password(self, password: str) -> bool:
+        """Проверяет введённый пароль на совпадение с сохранённым хешем."""
         test_hash = hashlib.sha256((password + self._salt).encode()).hexdigest()
         return test_hash == self._hashed_password
 
 
 class Wallet:
+    """Кошелёк пользователя для одной конкретной валюты."""
+
     def __init__(self, currency_code: str, balance: float = 0.0):
         self.currency_code = currency_code
         self._balance = balance
@@ -83,18 +90,23 @@ class Wallet:
         self._balance = float(value)
 
     def deposit(self, amount: float):
+        """Пополняет баланс кошелька."""
         if not isinstance(amount, (int, float)) or amount <= 0:
             raise ValueError("Сумма пополнения должна быть положительным числом")
         self._balance += float(amount)
 
     def withdraw(self, amount: float):
+        """Снимает средства с кошелька с проверкой достаточности баланса."""
+        from valutatrade_hub.core.exceptions import InsufficientFundsError
+
         if not isinstance(amount, (int, float)) or amount <= 0:
             raise ValueError("Сумма снятия должна быть положительным числом")
         if amount > self._balance:
-            raise ValueError("Недостаточно средств на балансе")
+            raise InsufficientFundsError(self._balance, amount, self.currency_code)
         self._balance -= float(amount)
 
     def get_balance_info(self) -> dict:
+        """Возвращает информацию о текущем балансе."""
         return {
             "currency_code": self.currency_code,
             "balance": self._balance,
@@ -102,6 +114,8 @@ class Wallet:
 
 
 class Portfolio:
+    """Управление всеми кошельками одного пользователя."""
+
     def __init__(self, user_id: int, wallets: Optional[dict[str, Wallet]] = None):
         self._user_id = user_id
         self._wallets = wallets if wallets is not None else {}
@@ -124,27 +138,27 @@ class Portfolio:
         return self._user_id
 
     def add_currency(self, currency_code: str):
+        """Добавляет новый кошелёк в портфель, если его ещё нет."""
         if currency_code in self._wallets:
             raise ValueError(f"Валюта {currency_code} уже существует в портфеле")
         self._wallets[currency_code] = Wallet(currency_code, 0.0)
 
     def get_wallet(self, currency_code: str) -> Optional[Wallet]:
+        """Возвращает объект Wallet по коду валюты."""
         return self._wallets.get(currency_code)
 
     def get_total_value(self, base_currency: str = "USD") -> float:
-        from valutatrade_hub.core.utils import get_exchange_rates
+        """Возвращает общую стоимость всех валют в указанной базовой валюте."""
+        from valutatrade_hub.core.utils import get_exchange_rate
 
-        rates = get_exchange_rates()
         total = 0.0
-
-        base_rate = rates.get(base_currency, 1.0)
 
         for currency_code, wallet in self._wallets.items():
             if currency_code == base_currency:
                 total += wallet.balance
             else:
-                currency_rate = rates.get(currency_code, 1.0)
-                converted = (wallet.balance * currency_rate) / base_rate
+                rate = get_exchange_rate(currency_code, base_currency)
+                converted = wallet.balance * rate
                 total += converted
 
         return total

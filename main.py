@@ -1,6 +1,26 @@
 import sys
 
 from valutatrade_hub.cli.interface import CLIInterface
+from valutatrade_hub.logging_config import setup_logging
+
+setup_logging()
+
+
+def parse_args(args):
+    result = {}
+    i = 0
+    while i < len(args):
+        if args[i].startswith("--"):
+            key = args[i][2:]
+            if i + 1 < len(args) and not args[i + 1].startswith("--"):
+                result[key] = args[i + 1]
+                i += 2
+            else:
+                result[key] = True
+                i += 1
+        else:
+            i += 1
+    return result
 
 
 def main():
@@ -9,97 +29,94 @@ def main():
     if len(sys.argv) < 2:
         print("Использование: python main.py <команда> [аргументы]")
         print("Команды:")
-        print("  register <username> <password> - регистрация")
-        print("  login <username> <password> - вход")
-        print("  logout - выход")
-        print("  info - информация о пользователе")
-        print("  changepass <new_password> - изменить пароль")
-        print("  portfolio - показать портфель")
-        print("  add <currency> - добавить валюту")
-        print("  deposit <currency> <amount> - пополнить")
-        print("  withdraw <currency> <amount> - снять")
-        print("  buy <currency> <amount> - купить валюту")
-        print("  sell <currency> <amount> - продать валюту")
-        print("  rates - показать курсы")
+        print("  register --username <str> --password <str>")
+        print("  login --username <str> --password <str>")
+        print("  logout")
+        print("  show-portfolio [--base <str>]")
+        print("  buy --currency <str> --amount <float>")
+        print("  sell --currency <str> --amount <float>")
+        print("  withdrawal --amount <float>")
+        print("  get-rate --from <str> --to <str>")
+        print("  update-rates [--source <str>]")
+        print("  show-rates [--currency <str>] [--top <int>] [--base <str>]")
         return
 
     command = sys.argv[1]
+    args = parse_args(sys.argv[2:])
 
     if command == "register":
-        if len(sys.argv) != 4:
-            print("Использование: register <username> <password>")
+        if "username" not in args or "password" not in args:
+            print("Использование: register --username <str> --password <str>")
             return
-        cli.register(sys.argv[2], sys.argv[3])
+        cli.register(args["username"], args["password"])
 
     elif command == "login":
-        if len(sys.argv) != 4:
-            print("Использование: login <username> <password>")
+        if "username" not in args or "password" not in args:
+            print("Использование: login --username <str> --password <str>")
             return
-        cli.login(sys.argv[2], sys.argv[3])
+        cli.login(args["username"], args["password"])
 
     elif command == "logout":
         cli.logout()
 
-    elif command == "info":
-        cli.show_user_info()
-
-    elif command == "changepass":
-        if len(sys.argv) != 3:
-            print("Использование: changepass <new_password>")
-            return
-        cli.change_password(sys.argv[2])
-
-    elif command == "portfolio":
-        cli.show_portfolio()
-
-    elif command == "add":
-        if len(sys.argv) != 3:
-            print("Использование: add <currency>")
-            return
-        cli.add_currency(sys.argv[2])
-
-    elif command == "deposit":
-        if len(sys.argv) != 4:
-            print("Использование: deposit <currency> <amount>")
-            return
-        try:
-            amount = float(sys.argv[3])
-            cli.deposit(sys.argv[2], amount)
-        except ValueError:
-            print("Ошибка: сумма должна быть числом")
-
-    elif command == "withdraw":
-        if len(sys.argv) != 4:
-            print("Использование: withdraw <currency> <amount>")
-            return
-        try:
-            amount = float(sys.argv[3])
-            cli.withdraw(sys.argv[2], amount)
-        except ValueError:
-            print("Ошибка: сумма должна быть числом")
+    elif command == "show-portfolio":
+        base = args.get("base", "USD")
+        cli.show_portfolio(base)
 
     elif command == "buy":
-        if len(sys.argv) != 4:
-            print("Использование: buy <currency> <amount>")
+        if "currency" not in args or "amount" not in args:
+            print("Использование: buy --currency <str> --amount <float>")
             return
         try:
-            amount = float(sys.argv[3])
-            cli.buy(sys.argv[2], amount)
+            amount = float(args["amount"])
+            cli.buy(args["currency"], amount)
         except ValueError:
-            print("Ошибка: сумма должна быть числом")
+            print("Ошибка: amount должен быть числом")
 
     elif command == "sell":
-        if len(sys.argv) != 4:
-            print("Использование: sell <currency> <amount>")
+        if "currency" not in args or "amount" not in args:
+            print("Использование: sell --currency <str> --amount <float>")
             return
         try:
-            amount = float(sys.argv[3])
-            cli.sell(sys.argv[2], amount)
+            amount = float(args["amount"])
+            cli.sell(args["currency"], amount)
         except ValueError:
-            print("Ошибка: сумма должна быть числом")
+            print("Ошибка: amount должен быть числом")
 
-    elif command == "rates":
-        cli.show_rates()
+    elif command == "withdrawal":
+        if "amount" not in args:
+            print("Использование: withdrawal --amount <float>")
+            return
+        try:
+            amount = float(args["amount"])
+            cli.withdrawal(amount)
+        except ValueError:
+            print("Ошибка: amount должен быть числом")
+
+    elif command == "get-rate":
+        if "from" not in args or "to" not in args:
+            print("Использование: get-rate --from <str> --to <str>")
+            return
+        cli.get_rate(args["from"], args["to"])
+
+    elif command == "update-rates":
+        source = args.get("source")
+        cli.update_rates(source)
+
+    elif command == "show-rates":
+        currency = args.get("currency")
+        top = args.get("top")
+        base = args.get("base")
+
+        top_int = None
+        if top:
+            try:
+                top_int = int(top)
+            except ValueError:
+                print("Ошибка: top должен быть числом")
+                return
+
+        cli.show_rates(currency, top_int, base)
 
     else:
         print(f"Неизвестная команда: {command}")
@@ -107,4 +124,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -1,64 +1,150 @@
-import json
 from datetime import datetime
-from pathlib import Path
 
+from valutatrade_hub.core.currencies import get_currency
+from valutatrade_hub.core.exceptions import CurrencyNotFoundError
 from valutatrade_hub.core.models import User, Wallet, Portfolio
-
-
-BASE_DIR = Path(__file__).parent.parent.parent
-DATA_DIR = BASE_DIR / "data"
-USERS_FILE = DATA_DIR / "users.json"
-PORTFOLIOS_FILE = DATA_DIR / "portfolios.json"
-RATES_FILE = DATA_DIR / "rates.json"
+from valutatrade_hub.infra.database import get_database
 
 
 def load_users() -> list[dict]:
-    if not USERS_FILE.exists():
-        return []
-    with open(USERS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    db = get_database()
+    return db.load_users()
 
 
 def save_users(users: list[dict]):
-    with open(USERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(users, f, indent=2, ensure_ascii=False)
+    db = get_database()
+    db.save_users(users)
 
 
 def load_portfolios() -> list[dict]:
-    if not PORTFOLIOS_FILE.exists():
-        return []
-    with open(PORTFOLIOS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    db = get_database()
+    return db.load_portfolios()
 
 
 def save_portfolios(portfolios: list[dict]):
-    with open(PORTFOLIOS_FILE, "w", encoding="utf-8") as f:
-        json.dump(portfolios, f, indent=2, ensure_ascii=False)
+    db = get_database()
+    db.save_portfolios(portfolios)
 
 
 def load_rates() -> dict:
-    if not RATES_FILE.exists():
-        return {}
-    with open(RATES_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    db = get_database()
+    return db.load_rates()
 
 
 def save_rates(rates: dict):
-    with open(RATES_FILE, "w", encoding="utf-8") as f:
-        json.dump(rates, f, indent=2, ensure_ascii=False)
+    db = get_database()
+    db.save_rates(rates)
+
+
+def validate_currency_code(code: str) -> str:
+    if not code or not code.strip():
+        raise CurrencyNotFoundError(code)
+    code_upper = code.upper()
+    try:
+        get_currency(code_upper)
+        return code_upper
+    except CurrencyNotFoundError:
+        raise
+
+
+def get_exchange_rate(from_currency: str, to_currency: str) -> float:
+    if from_currency == to_currency:
+        return 1.0
+
+    from_upper = validate_currency_code(from_currency)
+    to_upper = validate_currency_code(to_currency)
+
+    rates_data = load_rates()
+    pair_key = f"{from_upper}_{to_upper}"
+
+    if pair_key in rates_data:
+        rate_info = rates_data[pair_key]
+        if isinstance(rate_info, dict) and "rate" in rate_info:
+            return float(rate_info["rate"])
+
+    reverse_pair = f"{to_upper}_{from_upper}"
+    if reverse_pair in rates_data:
+        rate_info = rates_data[reverse_pair]
+        if isinstance(rate_info, dict) and "rate" in rate_info:
+            return 1.0 / float(rate_info["rate"])
+
+    default_rates = {
+        ("EUR", "USD"): 1.0786,
+        ("BTC", "USD"): 59337.21,
+        ("RUB", "USD"): 0.01016,
+        ("ETH", "USD"): 3720.00,
+        ("USD", "EUR"): 0.927,
+        ("USD", "BTC"): 0.00001685,
+        ("USD", "RUB"): 98.42,
+        ("USD", "ETH"): 0.0002688,
+    }
+
+    pair = (from_currency, to_currency)
+    if pair in default_rates:
+        return default_rates[pair]
+
+    if from_currency == "USD":
+        if to_currency == "EUR":
+            return 0.927
+        elif to_currency == "BTC":
+            return 0.00001685
+        elif to_currency == "RUB":
+            return 98.42
+        elif to_currency == "ETH":
+            return 0.0002688
+
+    if to_currency == "USD":
+        if from_currency == "EUR":
+            return 1.0786
+        elif from_currency == "BTC":
+            return 59337.21
+        elif from_currency == "RUB":
+            return 0.01016
+        elif from_currency == "ETH":
+            return 3720.00
+
+    return 1.0
 
 
 def get_exchange_rates() -> dict:
-    rates = load_rates()
-    if not rates:
-        rates = {
+    rates_data = load_rates()
+    result = {"USD": 1.0}
+
+    for key, value in rates_data.items():
+        if key in ["source", "last_refresh"]:
+            continue
+        if isinstance(value, dict) and "rate" in value:
+            parts = key.split("_")
+            if len(parts) == 2:
+                from_curr, to_curr = parts
+                if to_curr == "USD":
+                    result[from_curr] = float(value["rate"])
+
+    if not result or len(result) == 1:
+        result = {
             "USD": 1.0,
-            "EUR": 1.1,
-            "BTC": 45000.0,
-            "RUB": 0.011,
+            "EUR": 1.0786,
+            "BTC": 59337.21,
+            "RUB": 0.01016,
+            "ETH": 3720.00,
         }
-        save_rates(rates)
-    return rates
+
+    return result
+
+
+def update_rate_cache(from_currency: str, to_currency: str, rate: float):
+    from_upper = validate_currency_code(from_currency)
+    to_upper = validate_currency_code(to_currency)
+
+    rates_data = load_rates()
+    pair_key = f"{from_upper}_{to_upper}"
+    rates_data[pair_key] = {
+        "rate": rate,
+        "updated_at": datetime.now().isoformat(),
+    }
+    rates_data["last_refresh"] = datetime.now().isoformat()
+    rates_data["source"] = "ParserService"
+    save_rates(rates_data)
 
 
 def user_to_dict(user: User) -> dict:
